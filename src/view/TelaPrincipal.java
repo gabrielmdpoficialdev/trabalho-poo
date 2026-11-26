@@ -20,7 +20,7 @@ public class TelaPrincipal extends JFrame {
 
     private final NumberFormat moeda =
         NumberFormat.getCurrencyInstance(
-            new Locale("pt", "BR")
+            Locale.forLanguageTag("pt-BR")
         );
 
     private final DefaultTableModel modeloParticipantes =
@@ -109,12 +109,17 @@ public class TelaPrincipal extends JFrame {
 
         JButton carregar = new JButton("Carregar");
 
+        JButton exemplo = new JButton("Carregar exemplo");
+
         salvar.addActionListener(e -> salvar());
 
         carregar.addActionListener(e -> carregar());
 
+        exemplo.addActionListener(e -> carregarExemplo());
+
         rodape.add(salvar);
         rodape.add(carregar);
+        rodape.add(exemplo);
 
         add(rodape, BorderLayout.SOUTH);
 
@@ -207,10 +212,17 @@ public class TelaPrincipal extends JFrame {
             new BorderLayout(8, 8)
         );
 
-        painel.add(
-            new JScrollPane(tabelaResumo),
-            BorderLayout.CENTER
+        JPanel tabelas = new JPanel(
+            new GridLayout(2, 1, 8, 8)
         );
+
+        tabelas.add(new JScrollPane(tabelaResumo));
+
+        tabelas.add(
+            new JScrollPane(new JTable(modeloDespesas))
+        );
+
+        painel.add(tabelas, BorderLayout.CENTER);
 
         lblTotal.setFont(
             lblTotal.getFont().deriveFont(
@@ -596,6 +608,38 @@ public class TelaPrincipal extends JFrame {
             );
         }
     }
+    private void carregarExemplo() {
+
+        int resposta = JOptionPane.showConfirmDialog(
+            this,
+            "Carregar o planejamento de exemplo substituirá " +
+            "os dados atualmente exibidos. Deseja continuar?",
+            "Carregar exemplo",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (resposta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+
+            controller.carregar(
+                "dados/exemplo/planejamento-exemplo.dat"
+            );
+
+            atualizarTabelas();
+
+            aviso("Planejamento de exemplo carregado com sucesso.");
+
+        } catch (IOException | ClassNotFoundException ex) {
+
+            erro(
+                "Não foi possível carregar o planejamento de exemplo.\n" +
+                ex.getMessage()
+            );
+        }
+    }
 
     private BigDecimal decimal(String texto) {
         String normalizado = texto.trim();
@@ -615,6 +659,13 @@ public class TelaPrincipal extends JFrame {
             operacao.run();
 
             atualizarTabelas();
+
+        } catch (NumberFormatException ex) {
+
+            erro(
+                "Valor numérico inválido. " +
+                "Preencha o campo com um número (ex.: 25,50)."
+            );
 
         } catch (RuntimeException ex) {
 

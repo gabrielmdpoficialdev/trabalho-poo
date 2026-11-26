@@ -1,0 +1,15 @@
+# Arquivos compilados
+out/
+*.class
+*.jar
+
+# Arquivo gerado em tempo de execução pelo botão Salvar
+dados/planejamento.dat
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
